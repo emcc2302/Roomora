@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Title from "../../components/Title";
-import { assets } from "../../assets/assets";
+import { assets, cities } from "../../assets/assets";
 import { useAppContext } from "../../context/AppContext";
 import { uploadToCloudinary } from "../../utils/uploadToCloudinary";
 import toast from "react-hot-toast";
@@ -16,6 +16,9 @@ const AddRoom = () => {
   });
 
   const [inputs, setInputs] = useState({
+    hotelName: "",
+    city: "",
+    address: "",
     roomType: "",
     pricePerNight: 0,
     amenities: {
@@ -60,6 +63,9 @@ const AddRoom = () => {
       const { data } = await axios.post(
         "/api/rooms",
         {
+          hotelName: inputs.hotelName,
+          city: inputs.city,
+          address: inputs.address,
           roomType: inputs.roomType,
           pricePerNight: inputs.pricePerNight,
           amenities,
@@ -77,6 +83,9 @@ const AddRoom = () => {
         await fetchRooms();
 
         setInputs({
+          hotelName: "",
+          city: "",
+          address: "",
           roomType: "",
           pricePerNight: 0,
           amenities: {
@@ -142,6 +151,52 @@ const AddRoom = () => {
             />
           </label>
         ))}
+      </div>
+
+      {/* Optional Hotel Name & Location override for this room */}
+      <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 max-w-3xl">
+        <div>
+          <p className="text-gray-800">Hotel Name <span className="text-xs text-gray-400">(optional)</span></p>
+          <input
+            type="text"
+            placeholder="Default hotel name"
+            value={inputs.hotelName}
+            onChange={(e) =>
+              setInputs((prev) => ({ ...prev, hotelName: e.target.value }))
+            }
+            className="border border-gray-300 rounded w-full px-3 py-2 mt-1"
+          />
+        </div>
+        <div>
+          <p className="text-gray-800">Destination (City) <span className="text-xs text-gray-400">(optional)</span></p>
+          <input
+            type="text"
+            list="add-room-city-options"
+            placeholder="Default city"
+            value={inputs.city}
+            onChange={(e) =>
+              setInputs((prev) => ({ ...prev, city: e.target.value }))
+            }
+            className="border border-gray-300 rounded w-full px-3 py-2 mt-1"
+          />
+          <datalist id="add-room-city-options">
+            {cities.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </div>
+        <div>
+          <p className="text-gray-800">Location / Address <span className="text-xs text-gray-400">(optional)</span></p>
+          <input
+            type="text"
+            placeholder="Default address"
+            value={inputs.address}
+            onChange={(e) =>
+              setInputs((prev) => ({ ...prev, address: e.target.value }))
+            }
+            className="border border-gray-300 rounded w-full px-3 py-2 mt-1"
+          />
+        </div>
       </div>
 
       {/* Room Type + Price */}

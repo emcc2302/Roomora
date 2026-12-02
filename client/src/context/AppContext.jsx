@@ -38,7 +38,12 @@ export const AppProvider = ({ children }) => {
 
 const fetchUser=async()=>{
     try {
-        const {data} = await axios.get('/api/user',{headers:{Authorization:`Bearer ${await getToken()}`}});
+        const token = await getToken();
+        if (!token) {
+            setTimeout(fetchUser, 1000);
+            return;
+        }
+        const {data} = await axios.get('/api/user',{headers:{Authorization:`Bearer ${token}`}});
         
         if(data.success){
             setIsOwner(data.role === 'hotelOwner');

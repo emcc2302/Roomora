@@ -124,12 +124,26 @@
 import Room from "../models/Room.js";
 import Hotel from "../models/Hotel.js";
 
+// Resolve effective hotel display fields per room so editing one room does not overwrite others
+const withResolvedHotel = (room) => {
+  if (!room?.hotel) return room;
+  return {
+    ...room,
+    hotel: {
+      ...room.hotel,
+      name: room.hotelName || room.hotel.name,
+      city: room.city || room.hotel.city,
+      address: room.address || room.hotel.address,
+    },
+  };
+};
+
 // ---------------- CREATE ROOM ----------------
 export const createRoom = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    const { roomType, pricePerNight, amenities, images } = req.body;
+    const { roomType, pricePerNight, amenities, images, hotelName, city, address } = req.body;
 
     const hotel = await Hotel.findOne({ owner: userId });
 
@@ -139,6 +153,9 @@ export const createRoom = async (req, res) => {
 
     const room = await Room.create({
       hotel: hotel._id,
+      hotelName: hotelName?.trim() || "",
+      city: city?.trim() || "",
+      address: address?.trim() || "",
       roomType,
       pricePerNight: Number(pricePerNight),
       amenities: amenities || [],
@@ -172,7 +189,7 @@ export const getRooms = async (req, res) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    res.json({ success: true, rooms });
+    res.json({ success: true, rooms: rooms.map(withResolvedHotel) });
   } catch (error) {
     console.log("GET ROOMS ERROR:", error);
     res.json({ success: false, message: error.message });
@@ -197,7 +214,7 @@ export const getOwnerRooms = async (req, res) => {
       .populate("hotel")
       .lean();
 
-    res.json({ success: true, hotel: hotelData, rooms });
+    res.json({ success: true, hotel: hotelData, rooms: rooms.map(withResolvedHotel) });
   } catch (error) {
     console.log("OWNER ROOMS ERROR:", error);
     res.json({ success: false, message: error.message });
@@ -253,7 +270,7 @@ export const toggleRoomAvailability = async (req, res) => {
 export const updateRoom = async (req, res) => {
   try {
     const { id } = req.params;
-    const { roomType, pricePerNight, amenities, images } = req.body;
+    const { roomType, pricePerNight, amenities, images, hotelName, city, address } = req.body;
 
     const { room, error } = await getOwnedRoom(req.user._id, id);
     if (error) {
@@ -266,6 +283,9 @@ export const updateRoom = async (req, res) => {
     }
     if (Array.isArray(amenities)) room.amenities = amenities;
     if (Array.isArray(images) && images.length > 0) room.images = images;
+    if (typeof hotelName === "string") room.hotelName = hotelName.trim();
+    if (typeof city === "string") room.city = city.trim();
+    if (typeof address === "string") room.address = address.trim();
 
     await room.save();
 

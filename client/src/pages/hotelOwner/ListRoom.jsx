@@ -199,56 +199,29 @@ const ListRoom = () => {
         )
       );
 
-      const hotelChanged =
-        editForm.hotelName.trim() !== (hotel?.name || "") ||
-        editForm.hotelCity.trim() !== (hotel?.city || "") ||
-        editForm.hotelAddress.trim() !== (hotel?.address || "");
-
-      const requests = [
-        axios.put(
-          `/api/rooms/${editingRoom._id}`,
-          {
-            roomType: editForm.roomType.trim(),
-            pricePerNight: Number(editForm.pricePerNight),
-            amenities: editForm.amenities,
-            images: resolvedImages,
-          },
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        ),
-      ];
-
-      if (hotelChanged && hotel) {
-        requests.push(
-          axios.put(
-            "/api/hotels/owner",
-            {
-              name: editForm.hotelName.trim(),
-              city: editForm.hotelCity.trim(),
-              address: editForm.hotelAddress.trim(),
-              contact: hotel.contact || "",
-              image: hotel.image || "",
-            },
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            }
-          )
-        );
-      }
-
-      const [roomRes, hotelRes] = await Promise.all(requests);
-
-      if (roomRes.data.success && (!hotelRes || hotelRes.data.success)) {
-        toast.success("Updated successfully");
-        if (hotelRes?.data?.hotel) {
-          syncHotelState(hotelRes.data.hotel);
+      const { data } = await axios.put(
+        `/api/rooms/${editingRoom._id}`,
+        {
+          roomType: editForm.roomType.trim(),
+          pricePerNight: Number(editForm.pricePerNight),
+          amenities: editForm.amenities,
+          images: resolvedImages,
+          hotelName: editForm.hotelName.trim(),
+          city: editForm.hotelCity.trim(),
+          address: editForm.hotelAddress.trim(),
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
         }
+      );
+
+      if (data.success) {
+        toast.success(data.message || "Room updated successfully");
         setEditingRoom(null);
         await fetchRooms();
         await fetchPublicRooms();
       } else {
-        toast.error(roomRes.data.message || hotelRes?.data?.message || "Update failed");
+        toast.error(data.message || "Update failed");
       }
     } catch (error) {
       toast.error(error.message);

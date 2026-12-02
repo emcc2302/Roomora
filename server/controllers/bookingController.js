@@ -99,8 +99,8 @@ const mailOptions = {
     <p><strong>Booking Details:</strong></p>
     <ul>
     <li><strong>Booking ID:</strong> ${booking._id}</li>
-    <li><strong>Hotel Name:</strong> ${roomData.hotel.name}</li>
-    <li><strong>Location:</strong> ${roomData.hotel.address}</li>
+    <li><strong>Hotel Name:</strong> ${roomData.hotelName || roomData.hotel.name}</li>
+    <li><strong>Location:</strong> ${roomData.address || roomData.hotel.address}</li>
       <li><strong>Check-In:</strong> ${new Date(booking.checkInDate).toLocaleDateString()}</li>
       <li><strong>Check-Out:</strong> ${new Date(booking.checkOutDate).toLocaleDateString()}</li>
       <li><strong>Guests:</strong> ${booking.guests}</li>
@@ -204,7 +204,7 @@ try{
   currency:"usd",
   
   product_data:{
-    name: `Booking for ${roomData.hotel.name}`,
+    name: `Booking for ${roomData.hotelName || roomData.hotel.name}`,
 
   },
   unit_amount: Math.round(Number(booking.totalPrice) * 100),

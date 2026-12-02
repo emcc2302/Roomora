@@ -6,6 +6,18 @@ const roomSchema = new mongoose.Schema({
         ref: 'Hotel',
         required: true
     },
+    hotelName: {
+        type: String,
+        default: ""
+    },
+    city: {
+        type: String,
+        default: ""
+    },
+    address: {
+        type: String,
+        default: ""
+    },
     roomType: {
         type: String,
         required: true
