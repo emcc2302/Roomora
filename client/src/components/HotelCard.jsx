@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import {assets} from '../assets/assets'
+import { buildImageSrcSet, optimizeImageUrl } from '../utils/optimizeImageUrl'
 
 const HotelCard = ({ room, index }) => {
+  const rawImage = room?.images?.[0] || room?.hotel?.image;
   return (
     <Link
       to={'/rooms/' + room._id}
@@ -10,9 +12,15 @@ const HotelCard = ({ room, index }) => {
       key={room._id}
     className="relative max-w-70 w-full rounded-xl overflow-hidden bg-white text-gray-500/90 shadow-[0px_4px_4px_rgba(0,0,0,0.05)]" >
       <img
-        src={room?.images?.[0]}
-        alt=""
-        
+        src={optimizeImageUrl(rawImage, 600)}
+        srcSet={buildImageSrcSet(rawImage, [400, 800])}
+        sizes="(max-width: 768px) 100vw, 280px"
+        alt={room?.hotel?.name || "hotel"}
+        width={400}
+        height={250}
+        loading="lazy"
+        decoding="async"
+        className="w-full aspect-[16/10] object-cover"
       />
 
       {index % 2 === 0 && (

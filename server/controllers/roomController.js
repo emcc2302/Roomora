@@ -161,7 +161,6 @@ export const createRoom = async (req, res) => {
 // ---------------- GET ALL ROOMS ----------------
 export const getRooms = async (req, res) => {
   try {
-
     const rooms = await Room.find({ isAvailable: true })
       .populate({
         path: "hotel",
@@ -170,10 +169,10 @@ export const getRooms = async (req, res) => {
           select: "image",
         },
       })
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.json({ success: true, rooms });
-
   } catch (error) {
     console.log("GET ROOMS ERROR:", error);
     res.json({ success: false, message: error.message });
@@ -184,10 +183,9 @@ export const getRooms = async (req, res) => {
 // ---------------- OWNER ROOMS ----------------
 export const getOwnerRooms = async (req, res) => {
   try {
-
     const userId = req.user._id;
 
-    const hotelData = await Hotel.findOne({ owner: userId });
+    const hotelData = await Hotel.findOne({ owner: userId }).lean();
 
     if (!hotelData) {
       return res.json({ success: false, message: "Hotel not found" });
@@ -195,10 +193,11 @@ export const getOwnerRooms = async (req, res) => {
 
     const rooms = await Room.find({
       hotel: hotelData._id,
-    }).populate("hotel");
+    })
+      .populate("hotel")
+      .lean();
 
-    res.json({ success: true, rooms });
-
+    res.json({ success: true, hotel: hotelData, rooms });
   } catch (error) {
     console.log("OWNER ROOMS ERROR:", error);
     res.json({ success: false, message: error.message });
@@ -206,16 +205,33 @@ export const getOwnerRooms = async (req, res) => {
 };
 
 
+// ---------------- HELPER: VERIFY ROOM OWNERSHIP ----------------
+const getOwnedRoom = async (userId, roomId) => {
+  const hotel = await Hotel.findOne({ owner: userId });
+  if (!hotel) {
+    return { error: "Hotel not found" };
+  }
+
+  const room = await Room.findById(roomId);
+  if (!room) {
+    return { error: "Room not found" };
+  }
+
+  if (room.hotel.toString() !== hotel._id.toString()) {
+    return { error: "Unauthorized" };
+  }
+
+  return { room };
+};
+
 // ---------------- TOGGLE ROOM AVAILABILITY ----------------
 export const toggleRoomAvailability = async (req, res) => {
   try {
-
     const { roomId } = req.body;
+    const { room: roomData, error } = await getOwnedRoom(req.user._id, roomId);
 
-    const roomData = await Room.findById(roomId);
-
-    if (!roomData) {
-      return res.json({ success: false, message: "Room not found" });
+    if (error) {
+      return res.json({ success: false, message: error });
     }
 
     roomData.isAvailable = !roomData.isAvailable;
@@ -227,9 +243,61 @@ export const toggleRoomAvailability = async (req, res) => {
       message: "Room availability toggled successfully",
       room: roomData,
     });
-
   } catch (error) {
     console.log("TOGGLE ROOM ERROR:", error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+// ---------------- UPDATE ROOM ----------------
+export const updateRoom = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { roomType, pricePerNight, amenities, images } = req.body;
+
+    const { room, error } = await getOwnedRoom(req.user._id, id);
+    if (error) {
+      return res.json({ success: false, message: error });
+    }
+
+    if (roomType) room.roomType = roomType;
+    if (pricePerNight !== undefined && pricePerNight !== "") {
+      room.pricePerNight = Number(pricePerNight);
+    }
+    if (Array.isArray(amenities)) room.amenities = amenities;
+    if (Array.isArray(images) && images.length > 0) room.images = images;
+
+    await room.save();
+
+    res.json({
+      success: true,
+      message: "Room updated successfully",
+      room,
+    });
+  } catch (error) {
+    console.log("UPDATE ROOM ERROR:", error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+// ---------------- DELETE ROOM ----------------
+export const deleteRoom = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { room, error } = await getOwnedRoom(req.user._id, id);
+
+    if (error) {
+      return res.json({ success: false, message: error });
+    }
+
+    await Room.findByIdAndDelete(room._id);
+
+    res.json({
+      success: true,
+      message: "Room deleted successfully",
+    });
+  } catch (error) {
+    console.log("DELETE ROOM ERROR:", error);
     res.json({ success: false, message: error.message });
   }
 };

@@ -27,10 +27,13 @@ import roomImg1 from './roomImg1.png'
 import roomImg2 from './roomImg2.png'
 import roomImg3 from './roomImg3.png'
 import roomImg4 from './roomImg4.png'
-import regImage from './regImage.png'
-import exclusiveOfferCardImg1 from "./exclusiveOfferCardImg1.png";
-import exclusiveOfferCardImg2 from "./exclusiveOfferCardImg2.png";
-import exclusiveOfferCardImg3 from "./exclusiveOfferCardImg3.png";
+import regImage from './regImage.webp'
+import heroImage from './heroImage.jpg'
+import heroImageWebp800 from './heroImage-800w.webp'
+import heroImageWebp1600 from './heroImage-1600w.webp'
+import exclusiveOfferCardImg1 from "./exclusiveOfferCardImg1.webp";
+import exclusiveOfferCardImg2 from "./exclusiveOfferCardImg2.webp";
+import exclusiveOfferCardImg3 from "./exclusiveOfferCardImg3.webp";
 import addIcon from "./addIcon.svg";
 import dashboardIcon from "./dashboardIcon.svg";
 import listIcon from "./listIcon.svg";
@@ -66,6 +69,9 @@ export const assets = {
     closeMenu,
     guestsIcon,
     regImage,
+    heroImage,
+    heroImageWebp800,
+    heroImageWebp1600,
     addIcon,
     dashboardIcon,
     listIcon,

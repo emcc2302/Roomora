@@ -1,0 +1,10 @@
+{
+  "name": "hotel-booking",
+  "private": true,
+  "scripts": {
+    "dev": "node -e \"const { spawn } = require('child_process'); const procs = ['npm --prefix server run dev', 'npm --prefix client run dev'].map(cmd => spawn(cmd, { stdio: 'inherit', shell: true })); const stop = () => { procs.forEach(p => p.pid && spawn('taskkill', ['/pid', String(p.pid), '/T', '/F'], { stdio: 'ignore' })); process.exit(0); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);\"",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build"
+  }
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Title from '../components/Title'
 import { assets } from '../assets/assets'
 import { useAppContext } from '../context/AppContext'
+import { optimizeImageUrl } from '../utils/optimizeImageUrl'
 import toast from 'react-hot-toast'
 
 const MyBookings = () => {
@@ -69,9 +70,13 @@ const MyBookings = () => {
             {/*  Hotel Details */}
             <div className="flex flex-col md:flex-row">
               <img
-                src={booking.room.images[0]}
+                src={optimizeImageUrl(booking.room?.images?.[0] || booking.hotel?.image, 400)}
                 alt="hotel-img"
-                className="min md:w-44  rounded shadow object-cover"
+                width={176}
+                height={110}
+                loading="lazy"
+                decoding="async"
+                className="min md:w-44 aspect-[16/10] rounded shadow object-cover"
               />
 
               <div className="flex flex-col gap-1.5 max-md:mt-3 min md:ml-4">

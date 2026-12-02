@@ -11,6 +11,7 @@ import Layout from './pages/hotelOwner/Layout.jsx'
 import Dashboard from './pages/hotelOwner/Dashboard.jsx'
 import ListRoom from './pages/hotelOwner/ListRoom.jsx'
 import AddRoom from './pages/hotelOwner/AddRoom.jsx'
+import EditHotel from './pages/hotelOwner/EditHotel.jsx'
 import {Toaster} from 'react-hot-toast';
 import { useAppContext } from './context/AppContext.jsx'
 import Loader from './components/Loader.jsx'
@@ -36,6 +37,7 @@ const {showHotelReg} = useAppContext(); // it will show hotel registration form 
          <Route index element ={<Dashboard/>}/>
          <Route path='add-room' element ={<AddRoom/>}/>
          <Route path='list-room' element ={<ListRoom/>}/>
+         <Route path='hotel' element ={<EditHotel/>}/>
          </Route>
 
 

@@ -32,8 +32,26 @@ const {navigate, getToken, axios, setSearchedCities} = useAppContext()
 
   return (
     <div
-  className="flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 xl:px-32 text-white bg-[url('/src/assets/heroImage.jpg')] bg-no-repeat bg-cover bg-center h-screen"
+  className="relative overflow-hidden flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 xl:px-32 text-white h-screen"
 >
+      <picture className="pointer-events-none select-none">
+        <source
+          type="image/webp"
+          srcSet={`${assets.heroImageWebp800} 800w, ${assets.heroImageWebp1600} 1600w`}
+          sizes="100vw"
+        />
+        <img
+          src={assets.heroImage}
+          alt="Luxury resort and pool overlooking the ocean"
+          width={1600}
+          height={1067}
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover -z-20"
+        />
+      </picture>
+      <div className="absolute inset-0 bg-black/35 -z-10 pointer-events-none" aria-hidden="true" />
  <p className="bg-[#49B9FF]/50 px-3.5 py-1 rounded-full mt-20">
   The Ultimate Hotel Experience
 </p>

@@ -1,13 +1,10 @@
 import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
-import { registerHotel } from "../controllers/hotelController.js";
+import { getOwnerHotel, registerHotel, updateHotel } from "../controllers/hotelController.js";
 const HotelRouter = express.Router();
 
-HotelRouter.post('/',protect,registerHotel);
-
-
-
-
+HotelRouter.post('/', protect, registerHotel);
+HotelRouter.get('/owner', protect, getOwnerHotel);
+HotelRouter.put('/owner', protect, updateHotel);
 
 export default HotelRouter;
- 

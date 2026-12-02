@@ -3,6 +3,7 @@ import { assets, facilityIcons } from "../assets/assets";
 import { useSearchParams } from "react-router-dom";
 import StarRating from "../components/StarRating";
 import { useAppContext } from "../context/AppContext";
+import { buildImageSrcSet, optimizeImageUrl } from "../utils/optimizeImageUrl";
 
 const CheckBox = ({ label, selected = false, onChange = () => {} }) => {
   return (
@@ -146,7 +147,9 @@ const matchesPriceRange = (room) => {
           </p>
         </div>
 
-        {filteredRooms.map((room) => (
+        {filteredRooms.map((room, index) => {
+          const rawImage = room.images?.[0] || room.hotel?.image;
+          return (
           <div
             key={room._id}
             className="flex gap-6 flex-col md:flex-row items-start py-10 border-b border-gray-300 last:pb-30 last:border-0"
@@ -156,9 +159,16 @@ const matchesPriceRange = (room) => {
                 navigate(`/rooms/${room._id}`);
                 scrollTo(0, 0);
               }}
-              src={room.images[0]}
-              alt="hotel-img"
-              className="max-h-full md:w-1/2 rounded-xl shadow-lg object-cover cursor-pointer"
+              src={optimizeImageUrl(rawImage, 800)}
+              srcSet={buildImageSrcSet(rawImage, [400, 800])}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              alt={room.hotel?.name || "hotel-img"}
+              width={640}
+              height={400}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : undefined}
+              decoding="async"
+              className="max-h-full md:w-1/2 w-full aspect-[16/10] rounded-xl shadow-lg object-cover cursor-pointer"
             />
 
             <div className="md:w-1/2 flex flex-col gap-2">
@@ -205,7 +215,8 @@ const matchesPriceRange = (room) => {
               </p>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* FILTER PANEL (layout unchanged) */}

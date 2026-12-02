@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import Title from "../../components/Title";
 import { assets } from "../../assets/assets";
 import { useAppContext } from "../../context/AppContext";
+import { uploadToCloudinary } from "../../utils/uploadToCloudinary";
 import toast from "react-hot-toast";
 
 const AddRoom = () => {
-  const { axios, getToken } = useAppContext();
+  const { axios, getToken, fetchRooms } = useAppContext();
 
   const [images, setImages] = useState({
     1: null,
@@ -27,21 +28,6 @@ const AddRoom = () => {
   });
 
   const [loading, setLoading] = useState(false);
-
-  /* ---------------- CLOUDINARY UPLOAD FUNCTION ---------------- */
-  const uploadToCloudinary = async (file) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "roomora"); 
-    formData.append("cloud_name", "dhlzu8xun"); 
-
-    const res = await axios.post(
-      "https://api.cloudinary.com/v1_1/dhlzu8xun/image/upload",
-      formData
-    );
-
-    return res.data.secure_url;
-  };
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -88,6 +74,7 @@ const AddRoom = () => {
 
       if (data.success) {
         toast.success("Room added successfully");
+        await fetchRooms();
 
         setInputs({
           roomType: "",
@@ -160,20 +147,24 @@ const AddRoom = () => {
       {/* Room Type + Price */}
       <div className="w-full flex max-sm:flex-col sm:gap-4 mt:4">
         <div className="flex flex-col w-full max-w-sm">
-          <p className="text-gray-800 mt-4">Room Type</p>
-          <select
+          <p className="text-gray-800 mt-4">Room Name / Type</p>
+          <input
+            type="text"
+            list="add-room-type-options"
             className="border border-gray-300 rounded w-full px-3 py-2 mt-1"
             value={inputs.roomType}
+            placeholder="Enter room name or select type"
             onChange={(e) =>
               setInputs((prev) => ({ ...prev, roomType: e.target.value }))
             }
-          >
-            <option value="">Select Room Type</option>
-            <option value="Single Bed">Single Bed</option>
-            <option value="Double Bed">Double Bed</option>
-            <option value="Suite">Suite</option>
-            <option value="Deluxe">Deluxe</option>
-          </select>
+          />
+          <datalist id="add-room-type-options">
+            <option value="Single Bed" />
+            <option value="Double Bed" />
+            <option value="Suite" />
+            <option value="Deluxe" />
+            <option value="Family Room" />
+          </datalist>
         </div>
 
         <div>

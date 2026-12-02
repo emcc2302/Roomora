@@ -1,5 +1,6 @@
 import { clerkClient } from "@clerk/clerk-sdk-node";
 import User from "../models/User.js";
+import Hotel from "../models/Hotel.js";
 
 // GET /api/user
 export const getUserData = async (req, res) => {
@@ -50,6 +51,14 @@ if (!user) {
   });
 
   console.log("User created from Clerk:", user._id);
+}
+
+if (user.role !== "hotelOwner") {
+  const ownedHotel = await Hotel.exists({ owner: user._id });
+  if (ownedHotel) {
+    user.role = "hotelOwner";
+    await user.save();
+  }
 }
 
 res.json({

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { assets, facilityIcons, roomCommonData } from "../assets/assets";
 import StarRating from "../components/StarRating";
 import { useAppContext } from "../context/AppContext";
+import { buildImageSrcSet, optimizeImageUrl } from "../utils/optimizeImageUrl";
 import toast from "react-hot-toast";
 const RoomDetails = () => {
   const { id } = useParams();
@@ -134,9 +135,16 @@ const onSubmitHandler = async (e) => {
         <div className="flex flex-col lg:flex-row gap-4 mt-6">
           <div className="lg:w-1/2 w-full">
             <img
-              src={mainImage || room?.images?.[0]}
+              src={optimizeImageUrl(mainImage || room?.images?.[0] || room?.hotel?.image, 1200)}
+              srcSet={buildImageSrcSet(mainImage || room?.images?.[0] || room?.hotel?.image, [600, 1200])}
+              sizes="(max-width: 1024px) 100vw, 50vw"
               alt="room-main-image"
-              className="w-full rounded-xl shadow-lg object-cover"
+              width={800}
+              height={500}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="w-full aspect-[16/10] rounded-xl shadow-lg object-cover"
             />
           </div>
 
@@ -146,9 +154,15 @@ const onSubmitHandler = async (e) => {
                 <img
                   onClick={() => setMainImage(img)}
                   key={index}
-                  src={img}
+                  src={optimizeImageUrl(img, 600)}
+                  srcSet={buildImageSrcSet(img, [400, 600])}
+                  sizes="(max-width: 1024px) 50vw, 25vw"
                   alt={`room-image-${index}`}
-                  className={`w-full rounded-xl shadow-md object-cover cursor-pointer ${mainImage === img && "outline-3 outline-orange-500"}`}
+                  width={400}
+                  height={250}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full aspect-[16/10] rounded-xl shadow-md object-cover cursor-pointer ${mainImage === img && "outline-3 outline-orange-500"}`}
                 />
               ))}
           </div>
@@ -267,9 +281,13 @@ const onSubmitHandler = async (e) => {
         <div className="flex flex-col items-start gap-4">
           <div className="flex gap-4">
             <img
-              src={room?.hotel?.owner?.image}
+              src={optimizeImageUrl(room?.hotel?.image || room?.hotel?.owner?.image, 160)}
               alt="Host"
-              className="h-14 w-14 md:h-18 md:w-18 rounded-full"
+              width={72}
+              height={72}
+              loading="lazy"
+              decoding="async"
+              className="h-14 w-14 md:h-18 md:w-18 rounded-full object-cover"
             />
             <div>
               <p className="text-lg md:text-xl">Hosted by {room?.hotel?.name}</p>

@@ -22,6 +22,10 @@ const hotelSchema = new mongoose.Schema({
         type:String,
         ref: 'User',
         required: true
+    },
+    image: {
+        type: String,
+        default: ""
     }
 }, { timestamps: true });   
 

@@ -25,9 +25,18 @@ const ExclusiveOffers = () => {
         {exclusiveOffers.map((item) => (
           <div
             key={item._id}
-            className="group relative flex flex-col items-start justify-between gap-1 pt-12 md:pt-18 px-4 rounded-xl text-white bg-no-repeat bg-cover bg-center"
-            style={{ backgroundImage: `url(${item.image})` }}
+            className="group relative overflow-hidden flex flex-col items-start justify-between gap-1 pt-12 md:pt-18 px-4 rounded-xl text-white"
           >
+            <img
+              src={item.image}
+              alt={item.title}
+              width={746}
+              height={450}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover -z-20"
+            />
+            <div className="absolute inset-0 bg-black/35 -z-10 pointer-events-none" aria-hidden="true" />
             <p className="px-3 py-1 absolute top-4 left-4 text-xs bg-white text-gray-800 font-medium rounded-full">
               {item.priceOff}% OFF
             </p>

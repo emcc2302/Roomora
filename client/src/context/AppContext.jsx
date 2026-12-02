@@ -83,7 +83,8 @@ const fetchUser=async()=>{
         searchedCities,
         setSearchedCities,
         rooms,
-        setRooms
+        setRooms,
+        fetchRooms
     }
     return (
         <AppContext.Provider value={value}>
